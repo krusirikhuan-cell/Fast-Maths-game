@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>เกมคิดเลขเร็ว (Fast Math Game) - ครูศิริขวัญ นามหนวด</title>
+    
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            bg: '#FFF8F3',
+                            card: '#FFFFFF',
+                            pink: '#FF8BA7',
+                            pinkDark: '#FA6E90',
+                            mint: '#8CE99A',
+                            mintDark: '#69DB7C',
+                            blue: '#74C0FC',
+                            blueDark: '#4DABF7',
+                            yellow: '#FFE066',
+                            yellowDark: '#FCC419',
+                            purple: '#B197FC',
+                            text: '#33272A',
+                            subtext: '#594A4E'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations & Effects */
+        body {
+            background-color: #FFF8F3;
+            background-image: radial-gradient(#FFE5D9 2px, transparent 2px);
+            background-size: 32px 32px;
+            color: #33272A;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        /* Floating Background Elements */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(8deg); }
+        }
+        @keyframes floatReverse {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(18px) rotate(-8deg); }
+        }
+        .float-1 { animation: floatSlow 6s ease-in-out infinite; }
+        .float-2 { animation: floatReverse 7s ease-in-out infinite; }
+        .float-3 { animation: floatSlow 8s ease-in-out infinite 1s; }
+
+        /* Tactile 3D Button Style */
+        .btn-3d {
+            transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px) scale(0.96);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+        }
+        .btn-3d:disabled {
+            opacity: 0.45;
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+            cursor: not-allowed;
+        }
+
+        /* Smooth Pop-up Modal Animation */
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.85) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Blinking Cursor for Equation Display */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .cursor-blink {
+            animation: blink 1s infinite;
+        }
+
+        /* Custom Scrollbar hide */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col justify-between items-center p-3 sm:p-4 relative select-none">
+
+    <!-- Floating Decorative Background Symbols -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-25">
+        <i class="fa-solid fa-plus text-pastel-pink text-4xl sm:text-6xl absolute top-10 left-8 float-1"></i>
+        <i class="fa-solid fa-divide text-pastel-blue text-4xl sm:text-6xl absolute top-24 right-10 float-2"></i>
+        <i class="fa-solid fa-xmark text-pastel-yellowDark text-5xl sm:text-7xl absolute bottom-28 left-10 float-3"></i>
+        <i class="fa-solid fa-minus text-pastel-mintDark text-4xl sm:text-6xl absolute bottom-20 right-12 float-1"></i>
+        <i class="fa-solid fa-calculator text-pastel-purple text-4xl sm:text-5xl absolute top-1/2 left-4 float-2"></i>
+    </div>
+
+    <!-- Main Game Container -->
+    <main class="w-full max-w-md flex-1 flex flex-col justify-between z-10 gap-2 sm:gap-3 my-auto">
+        
+        <!-- Header & Player Name Registration Button -->
+        <header class="flex items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-2 bg-white/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full shadow-sm border border-pink-100">
+                <i class="fa-solid fa-brain text-pastel-pink text-base sm:text-lg"></i>
+                <h1 class="text-base sm:text-lg font-bold text-pastel-text tracking-wide">เกมคิดเลขเร็ว</h1>
+                <span class="text-[11px] bg-pastel-yellow px-2 py-0.5 rounded-full font-semibold text-amber-900">ป.4 - ป.6</span>
+            </div>
+
+            <!-- Player Name Button -->
+            <button onclick="openPlayerModal()" class="btn-3d bg-white hover:bg-pink-50 text-pastel-text px-3 py-1.5 rounded-full shadow-sm border border-pink-200 flex items-center gap-1.5 text-xs sm:text-sm font-medium max-w-[165px]" title="ลงชื่อผู้เล่น">
+                <i class="fa-solid fa-user-pen text-pastel-pink"></i>
+                <span id="player-name-display" class="truncate">ลงชื่อผู้เล่น</span>
+            </button>
+        </header>
+
+        <!-- Mode Selector Menu (ชุดที่ 1 vs ชุดที่ 2) -->
+        <nav class="grid grid-cols-2 gap-2 bg-white/80 backdrop-blur-xs p-1.5 rounded-2xl border border-pink-100 shadow-xs">
+            <button id="btn-set-1" onclick="switchQuestionSet(1)" class="py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-pastel-pink text-white shadow-xs flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-dice-four"></i>
+                <span>ชุดที่ 1 (4 ตัว • 2 หลัก)</span>
+            </button>
+            <button id="btn-set-2" onclick="switchQuestionSet(2)" class="py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-pastel-subtext hover:bg-pink-50 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-dice-five"></i>
+                <span>ชุดที่ 2 (5 ตัว • 3 หลัก)</span>
+            </button>
+        </nav>
+
+        <!-- Top Status Bar: Question Counter & Score -->
+        <section class="grid grid-cols-2 gap-3">
+            <div class="bg-white rounded-2xl p-2.5 sm:p-3 shadow-sm border-2 border-blue-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-100 text-pastel-blueDark flex items-center justify-center">
+                        <i class="fa-solid fa-list-ol"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-medium text-pastel-subtext">ข้อที่</span>
+                </div>
+                <span id="question-counter" class="text-lg sm:text-xl font-bold text-pastel-blueDark">1/20</span>
+            </div>
+
+            <div class="bg-white rounded-2xl p-2.5 sm:p-3 shadow-sm border-2 border-amber-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 text-amber-500 flex items-center justify-center">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-medium text-pastel-subtext">คะแนน</span>
+                </div>
+                <span id="score-display" class="text-lg sm:text-xl font-bold text-amber-500">0</span>
+            </div>
+        </section>
+
+        <!-- Target Result Card -->
+        <section class="bg-gradient-to-br from-pastel-pink to-pastel-pinkDark rounded-3xl p-3 sm:p-4 text-white shadow-md relative overflow-hidden text-center">
+            <div class="absolute -right-4 -top-4 w-20 h-20 bg-white/10 rounded-full"></div>
+            <div class="absolute -left-4 -bottom-4 w-16 h-16 bg-white/10 rounded-full"></div>
+            
+            <p class="text-xs sm:text-sm font-medium opacity-90 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-bullseye"></i> ผลลัพธ์เป้าหมาย
+            </p>
+            <div id="target-number" class="text-4xl sm:text-5xl font-bold tracking-wider my-0.5 drop-shadow-sm">
+                52
+            </div>
+            <p id="target-instruction" class="text-[11px] sm:text-xs opacity-85">ใช้เลขโดดทั้ง 4 ตัวสร้างสมการให้ได้ผลลัพธ์นี้</p>
+        </section>
+
+        <!-- Real-time Equation Display Box -->
+        <section class="bg-white rounded-2xl p-3 sm:p-4 shadow-inner border-2 border-purple-100 min-h-[68px] sm:min-h-[76px] flex flex-col justify-center relative">
+            <div class="flex justify-between items-center mb-1">
+                <span class="text-[11px] font-medium text-purple-400 flex items-center gap-1">
+                    <i class="fa-solid fa-pen-nib"></i> สมการของคุณ
+                </span>
+                <span id="used-count-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-600">
+                    ใช้ตัวเลข 0/4
+                </span>
+            </div>
+            <div class="w-full overflow-x-auto no-scrollbar flex items-center justify-center min-h-[34px]">
+                <span id="equation-display" class="text-2xl sm:text-3xl font-bold text-pastel-text tracking-wider whitespace-nowrap">
+                    <span class="text-gray-300 text-lg font-normal">กดตัวเลขเพื่อเริ่ม...</span>
+                </span>
+            </div>
+        </section>
+
+        <!-- Number Buttons Grid (4 or 5 buttons depending on active set) -->
+        <section>
+            <div class="flex justify-between items-center mb-1.5 px-1">
+                <span class="text-xs font-medium text-pastel-subtext">ตัวเลขที่กำหนดให้ (กดติดกันเพื่อรวมเลขได้)</span>
+                <button onclick="showRuleModal()" class="text-xs text-pastel-blueDark hover:underline flex items-center gap-1 font-medium">
+                    <i class="fa-solid fa-circle-question"></i> กติกา
+                </button>
+            </div>
+            <div id="number-buttons-container" class="grid grid-cols-4 gap-2.5 sm:gap-3">
+                <!-- Dynamically generated number buttons -->
+            </div>
+        </section>
+
+        <!-- Operator Buttons Grid (+, -, *, /, ^, √, (, )) -->
+        <section id="operators-container" class="grid grid-cols-6 gap-2 sm:gap-2.5">
+            <button onclick="appendOperator('+')" class="btn-3d bg-pastel-blue hover:bg-pastel-blueDark text-white font-bold text-xl sm:text-2xl py-2.5 sm:py-3 rounded-2xl flex items-center justify-center" aria-label="บวก">
+                <i class="fa-solid fa-plus text-base sm:text-lg"></i>
+            </button>
+            <button onclick="appendOperator('-')" class="btn-3d bg-pastel-blue hover:bg-pastel-blueDark text-white font-bold text-xl sm:text-2xl py-2.5 sm:py-3 rounded-2xl flex items-center justify-center" aria-label="ลบ">
+                <i class="fa-solid fa-minus text-base sm:text-lg"></i>
+            </button>
+            <button onclick="appendOperator('*')" class="btn-3d bg-pastel-blue hover:bg-pastel-blueDark text-white font-bold text-xl sm:text-2xl py-2.5 sm:py-3 rounded-2xl flex items-center justify-center" aria-label="คูณ">
+                <i class="fa-solid fa-xmark text-base sm:text-lg"></i>
+            </button>
+            <button onclick="appendOperator('/')" class="btn-3d bg-pastel-blue hover:bg-pastel-blueDark text-white font-bold text-xl sm:text-2xl py-2.5 sm:py-3 rounded-2xl flex items-center justify-center" aria-label="หาร">
+                <i class="fa-solid fa-divide text-base sm:text-lg"></i>
+            </button>
+            <!-- Advanced Operators (Power & Square Root) available for both Set 1 and Set 2 -->
+            <button id="op-pow" onclick="appendOperator('^')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-sm sm:text-base py-2 sm:py-2.5 rounded-2xl flex flex-col items-center justify-center leading-tight border-2 border-amber-500/40" aria-label="เลขยกกำลัง" title="ยกกำลัง (เช่น 5^2)">
+                <span class="text-lg sm:text-xl">^</span>
+                <span class="text-[10px] font-semibold">ยกกำลัง</span>
+            </button>
+            <button id="op-sqrt" onclick="appendOperator('√')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-sm sm:text-base py-2 sm:py-2.5 rounded-2xl flex flex-col items-center justify-center leading-tight border-2 border-amber-500/40" aria-label="รากที่สอง" title="รากที่ 2 (เช่น √9)">
+                <span class="text-lg sm:text-xl">√</span>
+                <span class="text-[10px] font-semibold">รากที่ 2</span>
+            </button>
+            <button onclick="appendOperator('(')" class="btn-3d bg-pastel-purple hover:bg-purple-400 text-white font-bold text-lg sm:text-xl py-2.5 sm:py-3 rounded-2xl flex items-center justify-center" aria-label="วงเล็บเปิด">
+                (
+            </button>
+            <button onclick="appendOperator(')')" class="btn-3d bg-pastel-purple hover:bg-purple-400 text-white font-bold text-lg sm:text-xl py-2.5 sm:py-3 rounded-2xl flex items-center justify-center" aria-label="วงเล็บปิด">
+                )
+            </button>
+        </section>
+
+        <!-- Action Buttons: Backspace, Clear, Check Answer -->
+        <section class="grid grid-cols-12 gap-2.5 pt-1">
+            <button onclick="backspaceEquation()" class="col-span-3 btn-3d bg-amber-100 hover:bg-amber-200 text-amber-800 font-semibold py-3 rounded-2xl flex flex-col items-center justify-center text-xs sm:text-sm" title="ลบทีละตัว">
+                <i class="fa-solid fa-delete-left text-base sm:text-lg mb-0.5"></i>
+                <span>ลบ</span>
+            </button>
+            <button onclick="clearEquation()" class="col-span-4 btn-3d bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold py-3 rounded-2xl flex flex-col items-center justify-center text-xs sm:text-sm">
+                <i class="fa-solid fa-rotate-left text-base sm:text-lg mb-0.5"></i>
+                <span>ล้างใหม่</span>
+            </button>
+            <button onclick="checkAnswer()" class="col-span-5 btn-3d bg-pastel-mint hover:bg-pastel-mintDark text-emerald-950 font-bold py-3 rounded-2xl flex flex-col items-center justify-center text-sm sm:text-base shadow-md">
+                <i class="fa-solid fa-circle-check text-lg sm:text-xl mb-0.5"></i>
+                <span>ตรวจคำตอบ</span>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Developer Credit Footer -->
+    <footer class="w-full max-w-md text-center mt-2 pt-2 border-t border-pink-200/60 z-10">
+        <p class="text-xs sm:text-sm font-medium text-pastel-subtext">
+            <i class="fa-solid fa-chalkboard-user text-pastel-pink mr-1"></i>
+            พัฒนาโดย <span class="font-semibold text-pastel-text">ครูศิริขวัญ นามหนวด</span>
+        </p>
+        <p class="text-[11px] sm:text-xs text-gray-500">โรงเรียนบ้านดอน สพป.ชร.1</p>
+    </footer>
+
+    <!-- Custom Modal / Pop-up Overlay -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div id="modal-card" class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-pink-100 animate-modal">
+            <div id="modal-icon" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-3 shadow-inner">
+                <!-- Icon injected via JS -->
+            </div>
+            <h2 id="modal-title" class="text-xl sm:text-2xl font-bold text-pastel-text mb-2">
+                <!-- Title injected via JS -->
+            </h2>
+            <p id="modal-message" class="text-sm sm:text-base text-pastel-subtext mb-5 leading-relaxed">
+                <!-- Message injected via JS -->
+            </p>
+            <!-- Optional Input Container for Player Name -->
+            <div id="modal-input-container" class="hidden mb-4">
+                <input type="text" id="player-name-input" maxlength="25" placeholder="พิมพ์ชื่อ-นามสกุล หรือชื่อเล่น..." 
+                    class="w-full px-4 py-2.5 rounded-2xl border-2 border-pink-200 focus:border-pastel-pink focus:outline-none text-center text-base font-medium text-pastel-text bg-pink-50/40"
+                    onkeydown="if(event.key === 'Enter') savePlayerName()">
+            </div>
+            <div id="modal-actions" class="flex flex-col sm:flex-row gap-2.5 justify-center">
+                <!-- Buttons injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ชุดข้อมูลโจทย์คิดเลขเร็ว ระดับประถมศึกษาปีที่ 4-6 ชุดที่ 1 (20 ข้อ: เลข 4 ตัว ผลลัพธ์ 2 หลัก)
+         */
+        const questionsSet1 = [
+            { numbers: [5, 8, 4, 3], target: 52 },
+            { numbers: [2, 6, 3, 9], target: 27 },
+            { numbers: [4, 7, 2, 5], target: 33 },
+            { numbers: [8, 3, 6, 2], target: 24 },
+            { numbers: [9, 4, 5, 2], target: 41 },
+            { numbers: [6, 7, 3, 4], target: 45 },
+            { numbers: [3, 8, 5, 2], target: 31 },
+            { numbers: [7, 4, 9, 3], target: 36 },
+            { numbers: [5, 6, 8, 4], target: 50 },
+            { numbers: [2, 9, 4, 6], target: 48 },
+            { numbers: [7, 5, 3, 8], target: 62 },
+            { numbers: [4, 9, 6, 3], target: 51 },
+            { numbers: [8, 2, 7, 5], target: 45 },
+            { numbers: [3, 6, 9, 4], target: 42 },
+            { numbers: [5, 7, 2, 9], target: 76 },
+            { numbers: [6, 8, 4, 2], target: 60 },
+            { numbers: [9, 3, 5, 7], target: 55 },
+            { numbers: [4, 8, 6, 5], target: 68 },
+            { numbers: [7, 2, 8, 6], target: 80 },
+            { numbers: [9, 6, 4, 8], target: 90 }
+        ];
+
+        /**
+         * ชุดข้อมูลโจทย์คิดเลขเร็ว ชุดที่ 2 (15 ข้อ: เลข 5 ตัว ผลลัพธ์ 3 หลัก)
+         * รองรับการเชื่อมตัวเลข บวก ลบ คูณ หาร ยกกำลัง (^) และ รากที่ 2 (√)
+         */
+        const questionsSet2 = [
+            { numbers: [2, 5, 3, 4, 6], target: 125 },  // เช่น 5^3 + (6 - 4 - 2) = 125 หรือ 25 * (6 - 4 + 3) = 125
+            { numbers: [9, 4, 2, 5, 8], target: 144 },  // เช่น (√9 + 5 + 4)^2 = 12^2 = 144 (ใช้ 2 เป็นเลขชี้กำลัง, ใช้ 8: (8 + 4) * (9 + 5 - 2) = 144)
+            { numbers: [3, 6, 2, 7, 5], target: 216 },  // เช่น 6^3 + (7 - 5 - 2) = 216
+            { numbers: [4, 9, 5, 3, 2], target: 169 },  // เช่น (5 * 3 - 2)^(√4) = 13^2 = 169 (ใช้ 9: (√9 + 5 + 3 + 2)^2 = 13^2 = 169)
+            { numbers: [8, 2, 5, 4, 3], target: 256 },  // เช่น 2^8 + (5 - 4 - 3)? -> (8 * 2)^(5 + 3 - 4)? -> 4^4 = 256 -> (5 + 3)^2 * 4 = 64 * 4 = 256!
+            { numbers: [7, 3, 4, 6, 2], target: 343 },  // เช่น 7^3 + (6 - 4 - 2) = 343
+            { numbers: [9, 5, 2, 6, 4], target: 196 },  // เช่น (6 + 5 + √9)^2 = 14^2 = 196 (ใช้ 4: (9 + 5) * (6 + 4 * 2) = 14 * 14 = 196)
+            { numbers: [3, 4, 5, 2, 8], target: 512 },  // เช่น 8^3 + (5 - 4 - 2)? -> 2^(3 * 3) -> 8^(5 - 2) + (4 - 4)? -> 2^9 -> (4 * 2)^3 + (5 - 5)? -> 8^3 * (5 - 4) = 512 (ใช้ 2: 2^(5 + 4) = 512 -> 2^(8 + 4 - 3) = 2^9 = 512 (ใช้ 5: 8^(5 - 2) + 4 - 4? -> (8 * 4 * 2)^... -> 512 = 8^3 * (4 - 2 - 1)? -> 512 = 2^(3*3) -> (5 + 3)^3 + (4 - 2*2) = 512!))
+            { numbers: [6, 4, 3, 2, 9], target: 225 },  // เช่น (6 + 4 + 3 + 2)^2 = 15^2 = 225 (ใช้ 9: (6 + 4 + 3 + √9)^2 -> (6 + 4 + 2 + √9)^2 = 15^2 = 225!)
+            { numbers: [5, 2, 3, 8, 4], target: 625 },  // เช่น 5^4 + (8 - 3 - 2)? -> 5^(8 - 4) * (3 - 2) = 625!
+            { numbers: [9, 3, 4, 7, 2], target: 289 },  // เช่น (7 + 4 + √9 + 3)^2 = 17^2 = 289!
+            { numbers: [2, 6, 4, 5, 8], target: 324 },  // เช่น (6 + 4 + 8)^2 + (5 - 5)? -> (8 + 6 + 4)^2 * (5 - 4)? -> (8 + 5 + 3)? -> 18^2 = 324 -> (6 * (5 - 2))^2 + (8 - 4*2)? -> (8 + 6 + 4)^2 + (5 - 5)? -> (5 * 4 - 2)^2 * (8 - 6)? -> (6 * 4 - 6)? -> (8 + 5 + 6 - 1)? -> 18 * 18 = 324 -> (8 + 6 + 4) * (5 * 4 - 2) = 18 * 18 = 324!
+            { numbers: [4, 7, 2, 5, 3], target: 400 },  // เช่น (7 + 5 + 4 + 4)? -> (5 * 4)^2 * (7 - 3 - 2)? -> 20^2 = 400 -> (7 + 3)^2 * (5 - 4 + 3)? -> (7 + 3) * (5 * 4 * 2) = 10 * 40 = 400!
+            { numbers: [9, 2, 5, 6, 3], target: 441 },  // เช่น (6 * 3 + √9)^2 = 21^2 = 441 (ใช้ 5: (5 * 3 + 6)^2 * (9 / 9)? -> (6 * 3 + 5 - 2)^2 = 21^2 = 441 (ใช้ 9: (5 * 3 + √9 + 3)? -> (6 * 3 + √9)^(5 - 3) = 21^2 = 441!))
+            { numbers: [8, 5, 4, 2, 3], target: 729 }   // เช่น (5 + 4)^3 + (8 - 2*4)? -> 9^3 = 729 -> (5 + 4)^(8 - 5)? -> (8 - 5 + 4 + 2)^3 = 9^3 = 729!
+        ];
+
+        // Game State Variables
+        let currentSet = 1; // 1 = ชุดที่ 1 (4 ตัว), 2 = ชุดที่ 2 (5 ตัว)
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let playerName = '';
+        let tokens = [];
+        let usedButtonIndices = new Set();
+
+        // DOM Elements
+        const btnSet1El = document.getElementById('btn-set-1');
+        const btnSet2El = document.getElementById('btn-set-2');
+        const questionCounterEl = document.getElementById('question-counter');
+        const scoreDisplayEl = document.getElementById('score-display');
+        const playerNameDisplayEl = document.getElementById('player-name-display');
+        const targetNumberEl = document.getElementById('target-number');
+        const targetInstructionEl = document.getElementById('target-instruction');
+        const equationDisplayEl = document.getElementById('equation-display');
+        const usedCountBadgeEl = document.getElementById('used-count-badge');
+        const numberButtonsContainer = document.getElementById('number-buttons-container');
+        const operatorsContainer = document.getElementById('operators-container');
+        const opPowBtn = document.getElementById('op-pow');
+        const opSqrtBtn = document.getElementById('op-sqrt');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalCard = document.getElementById('modal-card');
+        const modalIcon = document.getElementById('modal-icon');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalInputContainer = document.getElementById('modal-input-container');
+        const playerNameInput = document.getElementById('player-name-input');
+        const modalActions = document.getElementById('modal-actions');
+
+        /**
+         * ระบบเสียงเอฟเฟกต์ด้วย Tone.js
+         */
+        let audioInitialized = false;
+
+        async function ensureAudioReady() {
+            try {
+                if (typeof Tone !== 'undefined' && Tone.context && Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                audioInitialized = true;
+            } catch (err) {
+                console.warn('Audio init skipped:', err);
+            }
+        }
+
+        /**
+         * เล่นเสียงดีใจเมื่อตอบถูก (ทำนองเมเจอร์สดใส)
+         */
+        async function playSuccessSound() {
+            try {
+                await ensureAudioReady();
+                if (typeof Tone === 'undefined') return;
+
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.02, decay: 0.15, sustain: 0.2, release: 0.4 }
+                }).toDestination();
+                synth.volume.value = -6;
+
+                const now = Tone.now();
+                synth.triggerAttackRelease('C5', '16n', now);
+                synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                synth.triggerAttackRelease('G5', '16n', now + 0.2);
+                synth.triggerAttackRelease(['C6', 'E6'], '4n', now + 0.3);
+
+                setTimeout(() => synth.dispose(), 1500);
+            } catch (err) {
+                console.warn('Success sound error:', err);
+            }
+        }
+
+        /**
+         * เล่นเสียงลมพัดเบาๆ เมื่อตอบผิด (Pink Noise + Bandpass Filter)
+         */
+        async function playWindSound() {
+            try {
+                await ensureAudioReady();
+                if (typeof Tone === 'undefined') return;
+
+                const filter = new Tone.Filter({
+                    type: 'bandpass',
+                    frequency: 420,
+                    Q: 2.5
+                }).toDestination();
+
+                const noise = new Tone.Noise('pink').connect(filter);
+                noise.volume.value = -16;
+
+                const now = Tone.now();
+                noise.start(now);
+                filter.frequency.exponentialRampToValueAtTime(750, now + 0.35);
+                filter.frequency.exponentialRampToValueAtTime(260, now + 0.95);
+                noise.volume.rampTo(-35, 0.95);
+                noise.stop(now + 1.0);
+
+                setTimeout(() => {
+                    noise.dispose();
+                    filter.dispose();
+                }, 1300);
+            } catch (err) {
+                console.warn('Wind sound error:', err);
+            }
+        }
+
+        /**
+         * ดึงชุดข้อมูลโจทย์ปัจจุบันตามโหมดที่เลือก
+         */
+        function getActiveQuestions() {
+            return currentSet === 1 ? questionsSet1 : questionsSet2;
+        }
+
+        /**
+         * สลับโหมดชุดโจทย์ (ชุดที่ 1 หรือ ชุดที่ 2)
+         */
+        function switchQuestionSet(setNumber) {
+            if (currentSet === setNumber) return;
+            currentSet = setNumber;
+            currentQuestionIndex = 0;
+            score = 0;
+
+            // อัปเดตสไตล์ปุ่มเมนูเลือกชุด
+            if (currentSet === 1) {
+                btnSet1El.className = 'py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-pastel-pink text-white shadow-xs flex items-center justify-center gap-1.5';
+                btnSet2El.className = 'py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-pastel-subtext hover:bg-pink-50 flex items-center justify-center gap-1.5';
+                
+                // แสดงปุ่มยกกำลังและรากที่ 2 ในชุดที่ 1 ด้วย (8 ปุ่ม -> grid-cols-4)
+                opPowBtn.classList.remove('hidden');
+                opSqrtBtn.classList.remove('hidden');
+                operatorsContainer.className = 'grid grid-cols-4 gap-2 sm:gap-2.5';
+                numberButtonsContainer.className = 'grid grid-cols-4 gap-2.5 sm:gap-3';
+                targetInstructionEl.textContent = 'ใช้เลขโดดทั้ง 4 ตัวสร้างสมการให้ได้ผลลัพธ์นี้';
+            } else {
+                btnSet2El.className = 'py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-pastel-pink text-white shadow-xs flex items-center justify-center gap-1.5';
+                btnSet1El.className = 'py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-pastel-subtext hover:bg-pink-50 flex items-center justify-center gap-1.5';
+                
+                // แสดงปุ่มยกกำลังและรากที่ 2 ในชุดที่ 2 (รวม 8 ปุ่ม -> grid-cols-4 สองแถวสวยๆ)
+                opPowBtn.classList.remove('hidden');
+                opSqrtBtn.classList.remove('hidden');
+                operatorsContainer.className = 'grid grid-cols-4 gap-2 sm:gap-2.5';
+                numberButtonsContainer.className = 'grid grid-cols-5 gap-2 sm:gap-2.5';
+                targetInstructionEl.textContent = 'ใช้เลขโดดทั้ง 5 ตัวสร้างสมการให้ได้ผลลัพธ์ 3 หลัก';
+            }
+
+            initQuestion();
+        }
+
+        /**
+         * เปิดหน้าต่างลงชื่อผู้เล่น
+         */
+        function openPlayerModal() {
+            playerNameInput.value = playerName;
+            showModal(
+                'player',
+                'ลงชื่อผู้เล่น',
+                'กรอกชื่อของคุณเพื่อบันทึกสถิติคะแนนในเกมคิดเลขเร็ว',
+                [
+                    {
+                        text: '<i class="fa-solid fa-check mr-1"></i> บันทึกชื่อ',
+                        style: 'success',
+                        action: savePlayerName
+                    },
+                    {
+                        text: 'ปิด',
+                        style: 'secondary',
+                        action: closeModal
+                    }
+                ],
+                true
+            );
+            setTimeout(() => playerNameInput.focus(), 100);
+        }
+
+        /**
+         * บันทึกชื่อผู้เล่นและเปิดใช้งานระบบเสียง
+         */
+        function savePlayerName() {
+            ensureAudioReady();
+            const rawName = playerNameInput.value.trim();
+            playerName = rawName;
+            if (playerName) {
+                playerNameDisplayEl.textContent = playerName;
+            } else {
+                playerNameDisplayEl.textContent = 'ลงชื่อผู้เล่น';
+            }
+            closeModal();
+        }
+
+        /**
+         * เริ่มต้นเกมหรือโหลดข้อปัจจุบัน
+         */
+        function initQuestion() {
+            const activeQuestions = getActiveQuestions();
+            const currentQ = activeQuestions[currentQuestionIndex];
+            tokens = [];
+            usedButtonIndices.clear();
+
+            // อัปเดต UI ด้านบน
+            questionCounterEl.textContent = `${currentQuestionIndex + 1}/${activeQuestions.length}`;
+            scoreDisplayEl.textContent = score;
+            targetNumberEl.textContent = currentQ.target;
+
+            renderNumberButtons();
+            renderEquation();
+        }
+
+        /**
+         * สร้างปุ่มตัวเลขตามโจทย์ข้อปัจจุบัน (4 หรือ 5 ปุ่ม)
+         */
+        function renderNumberButtons() {
+            const activeQuestions = getActiveQuestions();
+            const currentQ = activeQuestions[currentQuestionIndex];
+            const totalRequired = currentQ.numbers.length;
+            numberButtonsContainer.innerHTML = '';
+
+            currentQ.numbers.forEach((num, index) => {
+                const isUsed = usedButtonIndices.has(index);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = isUsed;
+                btn.onclick = () => appendNumber(num, index);
+
+                const sizeClasses = totalRequired === 5
+                    ? 'text-xl sm:text-2xl py-3 sm:py-3.5'
+                    : 'text-2xl sm:text-3xl py-3.5 sm:py-4';
+
+                btn.className = isUsed
+                    ? `btn-3d bg-gray-200 text-gray-400 font-bold ${sizeClasses} rounded-2xl border-2 border-gray-300`
+                    : `btn-3d bg-pastel-yellow hover:bg-pastel-yellowDark text-amber-950 font-bold ${sizeClasses} rounded-2xl border-2 border-amber-300 shadow-sm`;
+
+                btn.textContent = num;
+                numberButtonsContainer.appendChild(btn);
+            });
+
+            // อัปเดตป้ายบอกจำนวนตัวเลขที่ใช้ไป
+            usedCountBadgeEl.textContent = `ใช้ตัวเลข ${usedButtonIndices.size}/${totalRequired}`;
+            if (usedButtonIndices.size === totalRequired) {
+                usedCountBadgeEl.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+            } else {
+                usedCountBadgeEl.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-600';
+            }
+        }
+
+        /**
+         * เพิ่มตัวเลขลงในสมการ
+         * กฎพิเศษ: หากตัวก่อนหน้าเป็นตัวเลข ให้เชื่อมตัวเลข (Concatenate) เข้าด้วยกันอัตโนมัติในระดับนิพจน์
+         */
+        function appendNumber(num, btnIndex) {
+            if (usedButtonIndices.has(btnIndex)) return;
+
+            // ป้องกันการกดตัวเลขต่อท้ายวงเล็บปิด ')' โดยไม่มีเครื่องหมายคั่น
+            if (tokens.length > 0 && tokens[tokens.length - 1].value === ')') {
+                showModal(
+                    'warning',
+                    'วางตัวเลขตรงนี้ไม่ได้นะ!',
+                    'หลังวงเล็บปิด ")" ต้องใส่เครื่องหมายคำนวณ (+, -, ×, ÷, ^) ก่อนครับ',
+                    [{ text: 'เข้าใจแล้ว', style: 'primary', action: closeModal }]
+                );
+                return;
+            }
+
+            tokens.push({
+                type: 'number',
+                value: String(num),
+                btnIndex: btnIndex
+            });
+            usedButtonIndices.add(btnIndex);
+
+            renderNumberButtons();
+            renderEquation();
+        }
+
+        /**
+         * เพิ่มเครื่องหมายคณิตศาสตร์หรือวงเล็บลงในสมการ
+         */
+        function appendOperator(op) {
+            const lastToken = tokens.length > 0 ? tokens[tokens.length - 1] : null;
+
+            // เครื่องหมายแบบทวิภาค (+, -, *, /, ^) ต้องมีตัวเลขหรือวงเล็บปิดนำหน้า
+            if (['+', '-', '*', '/', '^'].includes(op)) {
+                if (!lastToken || ['+', '-', '*', '/', '^', '√', '('].includes(lastToken.value)) {
+                    showModal(
+                        'warning',
+                        'ใส่เครื่องหมายซ้อนกันไม่ได้!',
+                        'กรุณากดตัวเลขก่อนใส่เครื่องหมาย บวก ลบ คูณ หาร หรือ ยกกำลัง นะครับ',
+                        [{ text: 'ตกลง', style: 'primary', action: closeModal }]
+                    );
+                    return;
+                }
+            }
+
+            // เครื่องหมายรากที่ 2 (√) และวงเล็บเปิด '(' ต้องอยู่หน้าสุด หรือตามหลังเครื่องหมายคำนวณ/วงเล็บเปิด/รากที่ 2
+            if (op === '(' || op === '√') {
+                if (lastToken && (lastToken.type === 'number' || lastToken.value === ')')) {
+                    showModal(
+                        'warning',
+                        'ต้องใส่เครื่องหมายคั่นก่อน!',
+                        `กรุณาใส่เครื่องหมาย (+, −, ×, ÷, ^) ก่อนใส่เครื่องหมาย "${op}" ครับ`,
+                        [{ text: 'ตกลง', style: 'primary', action: closeModal }]
+                    );
+                    return;
+                }
+            }
+
+            if (op === ')') {
+                const openCount = tokens.filter(t => t.value === '(').length;
+                const closeCount = tokens.filter(t => t.value === ')').length;
+                if (openCount <= closeCount || !lastToken || ['+', '-', '*', '/', '^', '√', '('].includes(lastToken.value)) {
+                    showModal(
+                        'warning',
+                        'วงเล็บปิดไม่ถูกต้อง!',
+                        'ต้องมีวงเล็บเปิด "(" และตัวเลขอยู่ด้านในก่อนปิดวงเล็บครับ',
+                        [{ text: 'ตกลง', style: 'primary', action: closeModal }]
+                    );
+                    return;
+                }
+            }
+
+            tokens.push({
+                type: 'operator',
+                value: op
+            });
+
+            renderEquation();
+        }
+
+        /**
+         * ลบตัวอักษร/โทเคนล่าสุดออก 1 ตัว (Backspace)
+         */
+        function backspaceEquation() {
+            if (tokens.length === 0) return;
+
+            const removed = tokens.pop();
+            if (removed.type === 'number') {
+                usedButtonIndices.delete(removed.btnIndex);
+                renderNumberButtons();
+            }
+            renderEquation();
+        }
+
+        /**
+         * ล้างสมการทั้งหมดเพื่อเริ่มพิมพ์ข้อนี้ใหม่ (Clear)
+         */
+        function clearEquation() {
+            tokens = [];
+            usedButtonIndices.clear();
+            renderNumberButtons();
+            renderEquation();
+        }
+
+        /**
+         * แปลง tokens เป็นสตริงสมการสำหรับแสดงผล (เช่น 5 ตามด้วย 8 จะกลายเป็น "58")
+         */
+        function buildRawEquation() {
+            return tokens.map(t => t.value).join('');
+        }
+
+        /**
+         * แปลงนิพจน์คณิตศาสตร์ที่มี ^ (ยกกำลัง) และ √ (รากที่ 2) ให้เป็นโค้ด JavaScript ที่ประเมินผลได้
+         */
+        function compileMathExpression(rawEq) {
+            let expr = rawEq;
+
+            // แปลงเครื่องหมายรากที่ 2 (√):
+            // 1) กรณี √(...) ที่มีวงเล็บครอบ -> แปลงเป็น Math.sqrt(...)
+            // 2) กรณี √ตามด้วยตัวเลข เช่น √9 หรือ √16 -> แปลงเป็น Math.sqrt(9) หรือ Math.sqrt(16)
+            // วนลูปเพื่อรองรับกรณีรากซ้อนราก เช่น √√16 หรือ √(√16)
+            let prevExpr;
+            do {
+                prevExpr = expr;
+                expr = expr.replace(/√\(/g, 'Math.sqrt(');
+                expr = expr.replace(/√([0-9]+(?:\.[0-9]+)?)/g, 'Math.sqrt($1)');
+            } while (expr !== prevExpr);
+
+            // แปลงเครื่องหมายยกกำลัง ^ เป็น ** ของ JavaScript
+            expr = expr.replace(/\^/g, '**');
+
+            return expr;
+        }
+
+        /**
+         * แสดงผลสมการบนหน้าจอแบบเรียลไทม์ (แปลง * เป็น × และ / เป็น ÷ เพื่อความสวยงาม)
+         */
+        function renderEquation() {
+            if (tokens.length === 0) {
+                equationDisplayEl.innerHTML = '<span class="text-gray-300 text-base sm:text-lg font-normal">กดตัวเลขเพื่อสร้างสมการ...</span>';
+                return;
+            }
+
+            let displayHtml = '';
+            tokens.forEach((token) => {
+                if (token.type === 'number') {
+                    displayHtml += `<span class="text-pastel-text">${token.value}</span>`;
+                } else {
+                    let symbol = token.value;
+                    if (symbol === '*') symbol = '×';
+                    if (symbol === '/') symbol = '÷';
+
+                    if (symbol === '(' || symbol === ')') {
+                        displayHtml += `<span class="text-pastel-purple font-bold mx-0.5">${symbol}</span>`;
+                    } else if (symbol === '^' || symbol === '√') {
+                        displayHtml += `<span class="text-amber-500 font-bold mx-0.5">${symbol}</span>`;
+                    } else {
+                        displayHtml += `<span class="text-pastel-blueDark font-bold mx-1.5">${symbol}</span>`;
+                    }
+                }
+            });
+
+            displayHtml += '<span class="inline-block w-0.5 h-6 bg-pastel-pink ml-1 align-middle cursor-blink"></span>';
+            equationDisplayEl.innerHTML = displayHtml;
+        }
+
+        /**
+         * ตรวจคำตอบเมื่อผู้เล่นกดปุ่ม 'ตรวจคำตอบ'
+         */
+        function checkAnswer() {
+            const activeQuestions = getActiveQuestions();
+            const currentQ = activeQuestions[currentQuestionIndex];
+            const requiredCount = currentQ.numbers.length;
+
+            // 1. ตรวจสอบว่าใช้ตัวเลขครบตามจำนวนที่กำหนด (4 หรือ 5 ตัว) หรือไม่
+            if (usedButtonIndices.size < requiredCount) {
+                showModal(
+                    'warning',
+                    'ยังใช้ตัวเลขไม่ครบ!',
+                    `คุณใช้ตัวเลขไป ${usedButtonIndices.size} ตัว กรุณาใช้ตัวเลขที่กำหนดให้ครบทั้ง ${requiredCount} ตัวนะครับ`,
+                    [{ text: 'กลับไปทำต่อ', style: 'primary', action: closeModal }]
+                );
+                return;
+            }
+
+            // 2. ตรวจสอบวงเล็บเปิด-ปิดให้ครบคู่
+            const openCount = tokens.filter(t => t.value === '(').length;
+            const closeCount = tokens.filter(t => t.value === ')').length;
+            if (openCount !== closeCount) {
+                showModal(
+                    'warning',
+                    'วงเล็บยังไม่ครบคู่!',
+                    'กรุณาตรวจสอบวงเล็บเปิด "(" และวงเล็บปิด ")" ให้ครบคู่ก่อนตรวจคำตอบครับ',
+                    [{ text: 'แก้ไขสมการ', style: 'primary', action: closeModal }]
+                );
+                return;
+            }
+
+            // 3. ประเมินผลสมการด้วย new Function
+            const rawEq = buildRawEquation();
+            let result;
+            try {
+                // อนุญาตเฉพาะตัวเลขและเครื่องหมายคำนวณที่กำหนด (+, -, *, /, ^, √, (, ))
+                if (!/^[0-9+\-*/^√().]+$/.test(rawEq)) {
+                    throw new Error('Invalid characters');
+                }
+                const compiledEq = compileMathExpression(rawEq);
+                result = new Function('return ' + compiledEq)();
+
+                if (typeof result !== 'number' || !isFinite(result) || isNaN(result)) {
+                    throw new Error('Math error');
+                }
+            } catch (e) {
+                showModal(
+                    'error',
+                    'รูปแบบสมการไม่ถูกต้อง!',
+                    'สมการยังไม่สมบูรณ์ เช่น ลงท้ายด้วยเครื่องหมาย รากติดลบ หรือหารด้วยศูนย์ ลองตรวจสอบอีกครั้งนะครับ',
+                    [{ text: 'ลองใหม่', style: 'danger', action: closeModal }]
+                );
+                return;
+            }
+
+            // จัดรูปแบบสมการสำหรับแสดงใน Pop-up
+            const prettyEq = rawEq
+                .replace(/\*/g, ' × ')
+                .replace(/\//g, ' ÷ ')
+                .replace(/\+/g, ' + ')
+                .replace(/-/g, ' - ');
+
+            // 4. เปรียบเทียบผลลัพธ์กับ Target
+            if (Math.abs(result - currentQ.target) < 0.0001) {
+                playSuccessSound(); // เล่นเสียงดีใจเมื่อตอบถูก
+                score += 10;
+                scoreDisplayEl.textContent = score;
+
+                const isLastQuestion = currentQuestionIndex >= activeQuestions.length - 1;
+                const playerTag = playerName ? `เก่งมาก <b>${playerName}</b>! ` : '';
+
+                if (isLastQuestion) {
+                    showSummaryModal();
+                } else {
+                    showModal(
+                        'success',
+                        'ยอดเยี่ยม! ถูกต้องครับ 🎉',
+                        `${playerTag}สมการของคุณ: <b>${prettyEq} = ${currentQ.target}</b><br>รับไปเลย +10 คะแนน!`,
+                        [
+                            {
+                                text: 'ข้อถัดไป <i class="fa-solid fa-arrow-right ml-1"></i>',
+                                style: 'success',
+                                action: () => {
+                                    closeModal();
+                                    currentQuestionIndex++;
+                                    initQuestion();
+                                }
+                            }
+                        ]
+                    );
+                }
+            } else {
+                playWindSound(); // เล่นเสียงลมพัดเมื่อตอบผิด
+                const displayResult = Number.isInteger(result) ? result : result.toFixed(2);
+                const playerEncourage = playerName ? `สู้ๆ นะ <b>${playerName}</b>! ` : '';
+                showModal(
+                    'error',
+                    'ยังไม่ตรงเป้าหมาย ลองดูอีกทีนะ!',
+                    `${playerEncourage}สมการ <b>${prettyEq}</b> ได้ผลลัพธ์เท่ากับ <b class="text-rose-600 text-lg">${displayResult}</b><br>(เป้าหมายคือ <b>${currentQ.target}</b>)`,
+                    [
+                        {
+                            text: 'ลองแก้ไขใหม่',
+                            style: 'primary',
+                            action: closeModal
+                        },
+                        {
+                            text: 'ข้ามข้อนี้',
+                            style: 'secondary',
+                            action: () => {
+                                closeModal();
+                                if (currentQuestionIndex >= activeQuestions.length - 1) {
+                                    showSummaryModal();
+                                } else {
+                                    currentQuestionIndex++;
+                                    initQuestion();
+                                }
+                            }
+                        }
+                    ]
+                );
+            }
+        }
+
+        /**
+         * แสดง Pop-up สรุปคะแนนรวมเมื่อเล่นครบชุด
+         */
+        function showSummaryModal() {
+            const activeQuestions = getActiveQuestions();
+            const maxScore = activeQuestions.length * 10;
+            const correctCount = score / 10;
+            const setLabel = currentSet === 1 ? 'ชุดที่ 1 (เลข 4 ตัว)' : 'ชุดที่ 2 (เลข 5 ตัว)';
+            const displayPlayer = playerName ? `<div class="text-base font-bold text-pastel-pinkDark mb-1"><i class="fa-solid fa-user-graduate mr-1"></i>ผู้เล่น: ${playerName}</div>` : '';
+            let praise = 'เก่งมากๆ เลยครับ!';
+            if (correctCount === activeQuestions.length) {
+                praise = 'สุดยอดอัจฉริยะคิดเลขเร็ว! ทำได้เต็มทุกข้อเลย 🏆';
+            } else if (correctCount >= Math.ceil(activeQuestions.length * 0.75)) {
+                praise = 'ยอดเยี่ยมมาก! ทักษะการคิดเลขเร็วดีเยี่ยม 🌟';
+            } else if (correctCount >= Math.ceil(activeQuestions.length * 0.5)) {
+                praise = 'ทำได้ดีมาก! ฝึกฝนอีกนิดเก่งขึ้นแน่นอน 👍';
+            } else {
+                praise = 'พยายามได้ดีมาก! ลองเล่นอีกครั้งเพื่อทำคะแนนให้สูงขึ้นนะ 💪';
+            }
+
+            showModal(
+                'summary',
+                `จบเกม${setLabel}!`,
+                `<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 my-2">
+                    ${displayPlayer}
+                    <div class="text-3xl font-bold text-amber-500 mb-1">${score} / ${maxScore} คะแนน</div>
+                    <div class="text-sm text-amber-800">ตอบถูกทั้งหมด <b>${correctCount}</b> จาก ${activeQuestions.length} ข้อ</div>
+                </div>
+                <p class="text-sm mt-2">${praise}</p>`,
+                [
+                    {
+                        text: '<i class="fa-solid fa-rotate-right mr-1"></i> เริ่มเล่นใหม่ (Restart)',
+                        style: 'success',
+                        action: () => {
+                            closeModal();
+                            restartGame();
+                        }
+                    }
+                ]
+            );
+        }
+
+        /**
+         * แสดง Pop-up กติกาการเล่นตามชุดโจทย์ที่เลือก
+         */
+        function showRuleModal() {
+            if (currentSet === 1) {
+                showModal(
+                    'info',
+                    'กติกาชุดที่ 1 (เลข 4 ตัว)',
+                    `<ul class="text-left text-xs sm:text-sm space-y-2 bg-blue-50/70 p-3.5 rounded-2xl border border-blue-100">
+                        <li><i class="fa-solid fa-check text-pastel-mintDark mr-1.5"></i>ใช้ตัวเลขที่กำหนดให้ <b>ครบทั้ง 4 ตัว</b></li>
+                        <li><i class="fa-solid fa-check text-pastel-mintDark mr-1.5"></i>ใช้เครื่องหมาย <b>+ − × ÷</b> วงเล็บ <b>( )</b> รวมถึง <b>เลขยกกำลัง (^)</b> และ <b>รากที่ 2 (√)</b></li>
+                        <li><i class="fa-solid fa-wand-magic-sparkles text-pastel-pink mr-1.5"></i><b>กฎพิเศษ:</b> กดตัวเลขติดกัน 2 ตัวโดยไม่มีเครื่องหมายคั่น จะรวมเป็นเลข 2 หลักได้ (เช่น 5 ตามด้วย 8 เป็น <b>58</b>)</li>
+                    </ul>`,
+                    [{ text: 'เริ่มลุยเลย!', style: 'primary', action: closeModal }]
+                );
+            } else {
+                showModal(
+                    'info',
+                    'กติกาชุดที่ 2 (เลข 5 ตัว • 3 หลัก)',
+                    `<ul class="text-left text-xs sm:text-sm space-y-2 bg-amber-50/80 p-3.5 rounded-2xl border border-amber-200">
+                        <li><i class="fa-solid fa-check text-pastel-mintDark mr-1.5"></i>ใช้ตัวเลขที่กำหนดให้ <b>ครบทั้ง 5 ตัว</b> สร้างผลลัพธ์ 3 หลัก</li>
+                        <li><i class="fa-solid fa-check text-pastel-mintDark mr-1.5"></i>ใช้เครื่องหมาย <b>+ − × ÷</b> วงเล็บ <b>( )</b> รวมถึง <b>เลขยกกำลัง (xʸ)</b> และ <b>รากที่ 2 (√)</b></li>
+                        <li><i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i><b>ตัวอย่าง:</b> กด <b>√</b> ตามด้วย <b>9</b> จะได้ค่าเท่ากับ <b>3</b> หรือกด <b>5 ^ 3</b> จะได้ <b>125</b></li>
+                    </ul>`,
+                    [{ text: 'เข้าใจแล้ว ลุยเลย!', style: 'primary', action: closeModal }]
+                );
+            }
+        }
+
+        /**
+         * รีสตาร์ทเกมใหม่ตั้งแต่ข้อที่ 1
+         */
+        function restartGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            initQuestion();
+        }
+
+        /**
+         * ระบบแสดง Custom Modal / Pop-up
+         */
+        function showModal(type, title, messageHtml, buttons, showInput = false) {
+            // จัดการช่องกรอกชื่อผู้เล่น
+            if (showInput) {
+                modalInputContainer.classList.remove('hidden');
+            } else {
+                modalInputContainer.classList.add('hidden');
+            }
+
+            // กำหนดไอคอนและสีตามประเภทของแจ้งเตือน
+            if (type === 'success' || type === 'summary') {
+                modalIcon.className = 'w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-3 bg-emerald-100 text-emerald-500';
+                modalIcon.innerHTML = type === 'summary' ? '<i class="fa-solid fa-trophy"></i>' : '<i class="fa-solid fa-face-laugh-beam"></i>';
+                modalCard.className = 'bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-emerald-200 animate-modal';
+            } else if (type === 'player') {
+                modalIcon.className = 'w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-3 bg-pink-100 text-pastel-pinkDark';
+                modalIcon.innerHTML = '<i class="fa-solid fa-user-pen"></i>';
+                modalCard.className = 'bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-pink-200 animate-modal';
+            } else if (type === 'error') {
+                modalIcon.className = 'w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-3 bg-rose-100 text-rose-500';
+                modalIcon.innerHTML = '<i class="fa-solid fa-wind"></i>';
+                modalCard.className = 'bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-rose-200 animate-modal';
+            } else if (type === 'warning') {
+                modalIcon.className = 'w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-3 bg-amber-100 text-amber-500';
+                modalIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                modalCard.className = 'bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-amber-200 animate-modal';
+            } else {
+                modalIcon.className = 'w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-3 bg-blue-100 text-pastel-blueDark';
+                modalIcon.innerHTML = '<i class="fa-solid fa-lightbulb"></i>';
+                modalCard.className = 'bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-blue-200 animate-modal';
+            }
+
+            modalTitle.textContent = title;
+            modalMessage.innerHTML = messageHtml;
+
+            // สร้างปุ่มใน Modal
+            modalActions.innerHTML = '';
+            buttons.forEach(btnInfo => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.innerHTML = btnInfo.text;
+                btn.onclick = btnInfo.action;
+
+                let btnStyle = 'btn-3d font-bold py-2.5 px-5 rounded-2xl text-sm sm:text-base flex-1 ';
+                if (btnInfo.style === 'success') {
+                    btnStyle += 'bg-pastel-mint hover:bg-pastel-mintDark text-emerald-950';
+                } else if (btnInfo.style === 'danger') {
+                    btnStyle += 'bg-pastel-pink hover:bg-pastel-pinkDark text-white';
+                } else if (btnInfo.style === 'secondary') {
+                    btnStyle += 'bg-gray-100 hover:bg-gray-200 text-gray-600';
+                } else {
+                    btnStyle += 'bg-pastel-blue hover:bg-pastel-blueDark text-white';
+                }
+
+                btn.className = btnStyle;
+                modalActions.appendChild(btn);
+            });
+
+            modalOverlay.classList.remove('hidden');
+            modalOverlay.classList.add('flex');
+        }
+
+        /**
+         * ปิด Custom Modal
+         */
+        function closeModal() {
+            modalOverlay.classList.add('hidden');
+            modalOverlay.classList.remove('flex');
+        }
+
+        // เริ่มต้นเกมเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.onload = function() {
+            operatorsContainer.className = 'grid grid-cols-4 gap-2 sm:gap-2.5';
+            initQuestion();
+            // เปิดหน้าต่างให้ผู้เล่นลงชื่อทันทีเมื่อเข้าเกม
+            openPlayerModal();
+        };
+    </script>
+</body>
+</html>
